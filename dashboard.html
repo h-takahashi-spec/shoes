@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ダッシュボード — 不揃いな靴に選ばれる</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;800;900&family=Noto+Sans+JP:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<script>
+  // ★ index.html と同じURL・セッション名にする
+  const GAS_URL = "https://script.google.com/macros/s/AKfycbxpQEaRy2pp_6DwHPbs0fO36IHpKBfaHSkdsrQwJ3MBXQ0UXTAbKomCoFliGaBiuQHY7g/exec";
+  const DEFAULT_SESSION = "2026-ci";
+  // URLに ?demo=1 を付けると、サンプルデータで画面を確認できます（GPTは呼びません）
+</script>
+<style>
+:root{
+  --bg:#F4F3EF; --ink:#11141F; --sub:#6F7482; --line:#DEDCD5; --card:#fff;
+  --acc:#E9702E; --acc-soft:#FCE9DE; --earth:#3D5A98; --earth-soft:#E3E9F5; --moon:#E9702E; --moon-soft:#FCE9DE;
+  --allow:#1F9C94; --allow-soft:#DDF2F0; --deny:#5A6075; --deny-soft:#E6E7EC;
+  --shadow:0 18px 40px -18px rgba(20,24,40,.25), 0 2px 6px rgba(20,24,40,.05);
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans JP",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.kicker{font-family:Inter,sans-serif;font-weight:600;font-size:13px;letter-spacing:.22em;color:var(--acc);text-transform:uppercase}
+header{display:flex;align-items:center;gap:26px;padding:20px 44px;border-bottom:1px solid var(--line);background:rgba(244,243,239,.9);backdrop-filter:blur(12px);position:sticky;top:0;z-index:5}
+header .t{font-weight:700;font-size:18px;white-space:nowrap}
+header .t small{display:block;font-weight:400;color:var(--sub);font-size:12px}
+nav.tabs{display:flex;gap:6px;background:#E9E7E1;border-radius:999px;padding:5px}
+nav.tabs button{font:inherit;font-size:15px;font-weight:500;border:0;background:transparent;padding:10px 20px;border-radius:999px;cursor:pointer;color:var(--sub);white-space:nowrap}
+nav.tabs button.on{background:#fff;color:var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.08);font-weight:700}
+.live{margin-left:auto;display:flex;align-items:center;gap:14px;white-space:nowrap}
+.live .n{font-family:Inter;font-weight:800;font-size:40px;line-height:1}
+.live .l{font-size:12px;color:var(--sub);line-height:1.3}
+.dot{width:10px;height:10px;border-radius:50%;background:#2DBE6C;box-shadow:0 0 0 0 rgba(45,190,108,.6);animation:pulse 2s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 10px rgba(45,190,108,0)}100%{box-shadow:0 0 0 0 rgba(45,190,108,0)}}
+main{padding:34px 44px 60px;max-width:1760px;margin:0 auto}
+.tab{display:none}.tab.on{display:block;animation:rise .5s cubic-bezier(.2,.7,.2,1)}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+h1{font-size:44px;font-weight:900;margin:4px 0 22px;letter-spacing:.01em}
+h3{font-size:22px;margin:0 0 12px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:30px}
+.card{background:#fff;border-radius:24px;box-shadow:var(--shadow);padding:30px 32px}
+/* split bars */
+.split{display:flex;height:84px;border-radius:18px;overflow:hidden;margin:12px 0 8px;background:#EEE}
+.split div{display:flex;align-items:center;padding:0 22px;color:#fff;font-weight:700;font-size:22px;transition:flex-grow .8s cubic-bezier(.2,.7,.2,1);min-width:0;white-space:nowrap;overflow:hidden}
+.split div b{font-family:Inter;font-size:34px;margin-left:auto;font-weight:800}
+.legend{display:flex;justify-content:space-between;color:var(--sub);font-size:14px}
+/* matrix */
+.mx{display:grid;grid-template-columns:120px 1fr 1fr;grid-template-rows:auto auto auto;gap:12px}
+.mx .h{display:flex;align-items:center;justify-content:center;font-weight:700;font-size:17px}
+.mx .cell{border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:132px;position:relative;transition:background .6s}
+.mx .cell .v{font-family:Inter;font-weight:900;font-size:58px;line-height:1}
+.mx .cell .p{font-size:14px;color:var(--sub);margin-top:6px}
+/* analysis */
+.toolbar{display:flex;align-items:center;gap:14px;margin:-6px 0 22px;flex-wrap:wrap}
+.btn{font:inherit;font-weight:700;font-size:16px;border:0;border-radius:999px;padding:14px 28px;cursor:pointer;background:var(--ink);color:#fff;display:inline-flex;align-items:center;gap:10px}
+.btn.sub{background:#fff;color:var(--ink);box-shadow:var(--shadow)}
+.btn:disabled{opacity:.4;cursor:wait}
+.meta{color:var(--sub);font-size:14px}
+.axis{background:var(--ink);color:#fff;border-radius:22px;padding:22px 30px;display:flex;align-items:center;gap:24px;margin-bottom:26px}
+.axis .a{font-size:30px;font-weight:900}
+.axis .s{color:#C9CCD8;font-size:16px;line-height:1.8;flex:1}
+.col h3{display:flex;align-items:center;gap:12px}
+.col h3 .badge{font-size:15px}
+.cat{background:#fff;border-radius:20px;box-shadow:var(--shadow);padding:20px 24px;margin-bottom:16px}
+.cat .top{display:flex;align-items:baseline;gap:12px}
+.cat .nm{font-size:22px;font-weight:700}
+.cat .c{margin-left:auto;font-family:Inter;font-weight:800;font-size:28px}
+.cat .c small{font-size:14px;color:var(--sub);font-weight:600;margin-left:4px}
+.cat .bar{height:8px;border-radius:4px;background:#EEECE6;margin:10px 0 10px;overflow:hidden}
+.cat .bar i{display:block;height:100%;border-radius:4px;transition:width .9s cubic-bezier(.2,.7,.2,1)}
+.cat .ds{color:var(--sub);font-size:15px;margin-bottom:8px}
+.cat .ex{font-size:15px;line-height:1.75;border-left:3px solid var(--line);padding:2px 0 2px 14px;margin-top:8px}
+.badge{display:inline-block;font-size:12px;font-weight:700;padding:4px 11px;border-radius:999px;white-space:nowrap}
+.b-earth{background:var(--earth-soft);color:var(--earth)}.b-moon{background:var(--moon-soft);color:var(--moon)}
+.b-allow{background:var(--allow-soft);color:var(--allow)}.b-deny{background:var(--deny-soft);color:var(--deny)}
+.empty{border:2px dashed var(--line);border-radius:24px;padding:60px;text-align:center;color:var(--sub);font-size:18px;line-height:1.9}
+.spin{width:18px;height:18px;border:3px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+/* copy */
+.seg{display:inline-flex;background:#E9E7E1;border-radius:999px;padding:4px}
+.seg button{font:inherit;font-size:14px;border:0;background:transparent;padding:9px 18px;border-radius:999px;cursor:pointer;color:var(--sub)}
+.seg button.on{background:#fff;color:var(--ink);font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.stack{display:flex;height:46px;border-radius:12px;overflow:hidden;background:#EEE}
+.stack div{display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:15px;min-width:0;overflow:hidden;white-space:nowrap;transition:flex-grow .8s}
+.srow{display:grid;grid-template-columns:150px 1fr 60px;align-items:center;gap:16px;margin:12px 0}
+.srow .g{font-weight:700;font-size:17px}
+.srow .nn{font-family:Inter;color:var(--sub);font-size:14px;text-align:right}
+.lg{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:12px;font-size:14px;color:var(--sub)}
+.lg span{display:inline-flex;align-items:center;gap:7px}
+.lg i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.comment{font-size:18px;line-height:1.9;margin-top:6px}
+.wall{columns:4 300px;column-gap:18px;margin-top:10px}
+.cp{break-inside:avoid;background:#fff;border-radius:18px;box-shadow:var(--shadow);padding:20px 22px;margin-bottom:18px;border-top:5px solid var(--c,#ccc)}
+.cp .tx{font-size:21px;font-weight:700;line-height:1.5;margin-bottom:12px}
+.cp .ft{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.cp .who{margin-left:auto;font-size:12px;color:var(--sub)}
+.cp .tag{font-size:12px;padding:4px 10px;border-radius:999px;color:#fff;font-weight:700}
+.hl{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.hl .cp{border-top:0;background:var(--ink);color:#fff}
+.hl .cp .why{color:#C9CCD8;font-size:14px;line-height:1.7}
+.keybox{position:fixed;inset:0;background:rgba(14,17,28,.6);display:flex;align-items:center;justify-content:center;z-index:20}
+.keybox .card{width:440px}
+.keybox input{width:100%;font:inherit;font-size:18px;padding:14px;border-radius:12px;border:1.5px solid var(--line);margin:14px 0}
+.err{color:#C2412D}
+@media(max-width:1100px){.grid2{grid-template-columns:1fr}.hl{grid-template-columns:1fr 1fr}header{flex-wrap:wrap}}
+</style>
+</head>
+<body>
+<header>
+  <div class="t">不揃いな靴に選ばれる<small id="sess"></small></div>
+  <nav class="tabs" id="tabs">
+    <button data-t="sum" class="on">① 集計</button>
+    <button data-t="camp">② 地球派・月派の理由</button>
+    <button data-t="stance">③ 許せる・許せない</button>
+    <button data-t="copy">④ キャッチコピー</button>
+  </nav>
+  <div class="live"><div class="dot"></div><div class="n" id="nAll">0</div><div class="l">件の<br>回答</div></div>
+</header>
+
+<main>
+<!-- ① 集計 -->
+<section class="tab on" id="t-sum">
+  <div class="kicker">Live Results</div>
+  <h1>地球と月、どっちが理想？</h1>
+  <div class="grid2">
+    <div>
+      <div class="card">
+        <h3>Q1　あなたは地球派？ 月派？</h3>
+        <div class="split" id="sp1"><div style="background:var(--earth);flex-grow:1">地球派<b>0</b></div><div style="background:var(--moon);flex-grow:1">月派<b>0</b></div></div>
+        <div class="legend"><span>最適化社会</span><span>異なるまま共在する社会</span></div>
+      </div>
+      <div class="card" style="margin-top:30px">
+        <h3>Q2　靴が履かれないことを選ぶのを…</h3>
+        <div class="split" id="sp2"><div style="background:var(--allow);flex-grow:1">許せる<b>0</b></div><div style="background:var(--deny);flex-grow:1">許せない<b>0</b></div></div>
+        <div class="legend"><span>靴の選択を尊重</span><span>持ち主が決める</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Q1 × Q2 のクロス</h3>
+      <div class="mx" id="mx"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ② / ③ 理由 -->
+<section class="tab" id="t-camp"></section>
+<section class="tab" id="t-stance"></section>
+
+<!-- ④ コピー -->
+<section class="tab" id="t-copy">
+  <div class="kicker">Sales Pitch</div>
+  <h1>自我のある靴、どう売った？</h1>
+  <div class="toolbar">
+    <button class="btn" id="goCopy">✦ GPTで分類・比較する</button>
+    <span class="meta" id="metaCopy"></span>
+    <span style="margin-left:auto" class="seg" id="grp"><button data-g="camp" class="on">地球派 vs 月派</button><button data-g="stance">許せない vs 許せる</button></span>
+  </div>
+  <div id="copyAna"></div>
+  <div class="kicker" style="margin-top:34px">Copy Wall</div>
+  <div style="display:flex;align-items:center;gap:14px;margin:6px 0 4px">
+    <h3 style="margin:0">みんなのキャッチコピー</h3>
+    <span class="seg" id="flt"><button data-f="all" class="on">すべて</button><button data-f="earth">地球派</button><button data-f="moon">月派</button><button data-f="deny">許せない</button><button data-f="allow">許せる</button></span>
+  </div>
+  <div class="wall" id="wall"></div>
+</section>
+</main>
+
+<script>
+const P = new URLSearchParams(location.search);
+const DEMO = P.get("demo") === "1";
+const SESSION = P.get("session") || DEFAULT_SESSION;
+const PAL = ["#E9702E", "#3D5A98", "#1F9C94", "#C9A227", "#8E5BB5", "#D2495F", "#5A6075"];
+const FR = { embrace: ["自我を売りにする", "#E9702E"], tame: ["自我を弱める・制御する", "#3D5A98"], neutral: ["自我に触れない", "#B9BCC6"] };
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const ST = { rows: [], ana: {}, grp: "camp", flt: "all", key: "" };
+$("#sess").textContent = (DEMO ? "DEMO · " : "") + "session: " + SESSION;
+
+// ---------------- API ----------------
+async function api(params) {
+  const q = new URLSearchParams({ ...params, session: SESSION, key: ST.key });
+  const r = await fetch(GAS_URL + "?" + q.toString());
+  const j = await r.json();
+  if (!j.ok) throw new Error(j.error || "error");
+  return j;
+}
+async function poll() {
+  try {
+    if (DEMO) ST.rows = DEMO_ROWS;
+    else if (GAS_URL) ST.rows = (await api({ action: "list" })).rows;
+    renderAll();
+  } catch (e) {
+    if (String(e.message).includes("bad key")) askKey(true);
+    console.warn(e);
+  }
+}
+async function loadLatest() {
+  if (DEMO) { ST.ana = {}; return; }
+  if (!GAS_URL) return;
+  try { ST.ana = (await api({ action: "latest" })).analyses || {}; } catch (e) {}
+}
+async function analyze(part, btn) {
+  btn.disabled = true; const old = btn.innerHTML; btn.innerHTML = '<span class="spin"></span>GPTが集約中…';
+  try {
+    if (DEMO) { await new Promise(r => setTimeout(r, 1400)); ST.ana[part] = DEMO_ANA[part]; }
+    else ST.ana[part] = (await api({ action: "analyze", part })).result;
+    renderAll();
+  } catch (e) { alert("集約に失敗しました：" + e.message); }
+  btn.disabled = false; btn.innerHTML = old;
+}
+
+// ---------------- 共通 ----------------
+const byId = () => Object.fromEntries(ST.rows.map(r => [r.i, r]));
+const sideOf = (r, field) => field === "camp" ? (r.camp === "moon" ? "月派" : "地球派") : (r.stance === "allow" ? "許せる" : "許せない");
+const cls = { "地球派": "earth", "月派": "moon", "許せる": "allow", "許せない": "deny" };
+
+// ---------------- ① 集計 ----------------
+function setSplit(el, a, b) {
+  const [x, y] = el.children, t = a + b || 1;
+  x.style.flexGrow = Math.max(a, 0.0001); y.style.flexGrow = Math.max(b, 0.0001);
+  x.querySelector("b").textContent = a; y.querySelector("b").textContent = b;
+  x.title = Math.round(a / t * 100) + "%"; y.title = Math.round(b / t * 100) + "%";
+}
+function renderSum() {
+  const R = ST.rows, n = R.length;
+  $("#nAll").textContent = n;
+  const e = R.filter(r => r.camp === "earth").length, a = R.filter(r => r.stance === "allow").length;
+  setSplit($("#sp1"), e, n - e); setSplit($("#sp2"), a, n - a);
+  const c = (cp, st) => R.filter(r => r.camp === cp && r.stance === st).length;
+  const cells = [["earth", "allow"], ["earth", "deny"], ["moon", "allow"], ["moon", "deny"]].map(([cp, st]) => c(cp, st));
+  const mx = Math.max(1, ...cells);
+  const tint = (v, col) => `background:color-mix(in srgb, ${col} ${8 + Math.round(v / mx * 34)}%, #fff)`;
+  $("#mx").innerHTML = `<div></div><div class="h" style="color:var(--allow)">許せる</div><div class="h" style="color:var(--deny)">許せない</div>
+    <div class="h" style="color:var(--earth)">地球派</div>
+    <div class="cell" style="${tint(cells[0], "#3D5A98")}"><div class="v">${cells[0]}</div><div class="p">${pct(cells[0], n)}</div></div>
+    <div class="cell" style="${tint(cells[1], "#3D5A98")}"><div class="v">${cells[1]}</div><div class="p">${pct(cells[1], n)}</div></div>
+    <div class="h" style="color:var(--moon)">月派</div>
+    <div class="cell" style="${tint(cells[2], "#E9702E")}"><div class="v">${cells[2]}</div><div class="p">${pct(cells[2], n)}</div></div>
+    <div class="cell" style="${tint(cells[3], "#E9702E")}"><div class="v">${cells[3]}</div><div class="p">${pct(cells[3], n)}</div></div>`;
+}
+const pct = (v, n) => n ? Math.round(v / n * 100) + "%" : "–";
+
+// ---------------- ②③ 理由 ----------------
+function renderChoice(part) {
+  const isCamp = part === "camp";
+  const el = $("#t-" + part), A = ST.ana[part], M = byId();
+  const title = isCamp ? "どうして地球派？ どうして月派？" : "履かれない自由、許せる？ 許せない？";
+  const sides = isCamp ? ["地球派", "月派"] : ["許せる", "許せない"];
+  let h = `<div class="kicker">${isCamp ? "Question 01 · Reasons" : "Question 02 · Reasons"}</div><h1>${title}</h1>
+    <div class="toolbar"><button class="btn" id="go-${part}">✦ GPTで意見を集約する</button>
+    <span class="meta">${A ? `分析時点の回答 ${A.n} 件${ST.rows.length > A.n ? `（現在 ${ST.rows.length} 件 — もう一度押すと再集約）` : ""}` : "回答がそろったら押してください"}</span></div>`;
+  if (!A) {
+    h += `<div class="empty">まだ集約していません。<br>ボタンを押すと、GPTが理由をいくつかのカテゴリにまとめます。</div>`;
+  } else {
+    h += `<div class="axis"><div><div class="kicker" style="color:#F5A97A">Axis</div><div class="a">${esc(A.axis)}</div></div><div class="s">${esc(A.summary)}</div></div><div class="grid2">`;
+    for (const sd of sides) {
+      const g = (A.groups || []).find(x => x.side === sd) || { categories: [] };
+      const total = ST.rows.filter(r => sideOf(r, part) === sd && r.i <= A.n).length || 1;
+      const col = { "地球派": "var(--earth)", "月派": "var(--moon)", "許せる": "var(--allow)", "許せない": "var(--deny)" }[sd];
+      const cats = [...g.categories].sort((x, y) => (y.ids || []).length - (x.ids || []).length);
+      h += `<div class="col"><h3><span class="badge b-${cls[sd]}">${sd}</span> ${total} 人</h3>`;
+      for (const c of cats) {
+        const k = (c.ids || []).length;
+        const ex = (c.examples || []).slice(0, 2).map(i => M[i]).filter(Boolean)
+          .map(r => `<div class="ex">${esc(isCamp ? r.campReason : r.stanceReason)}</div>`).join("");
+        h += `<div class="cat"><div class="top"><div class="nm">${esc(c.name)}</div><div class="c">${k}<small>人</small></div></div>
+          <div class="bar"><i style="width:${Math.round(k / total * 100)}%;background:${col}"></i></div>
+          <div class="ds">${esc(c.desc)}</div>${ex}</div>`;
+      }
+      h += `</div>`;
+    }
+    h += `</div>`;
+  }
+  el.innerHTML = h;
+  $("#go-" + part).onclick = e => analyze(part, e.currentTarget);
+}
+
+// ---------------- ④ コピー ----------------
+function catMap(A) {
+  const m = {};
+  (A?.categories || []).forEach((c, ci) => (c.ids || []).forEach(i => m[i] = ci));
+  return m;
+}
+function frameMap(A) { const m = {}; (A?.frames || []).forEach(f => m[f.i] = f.frame); return m; }
+function stackRow(label, rows, keyFn, keys, colors, names) {
+  const n = rows.length || 1;
+  const cnt = keys.map(k => rows.filter(r => keyFn(r) === k).length);
+  return `<div class="srow"><div class="g">${label}</div><div class="stack">${cnt.map((c, j) => c ? `<div style="flex-grow:${c};background:${colors[j]}" title="${esc(names[j])} ${c}">${Math.round(c / n * 100)}%</div>` : "").join("")}</div><div class="nn">n=${rows.length}</div></div>`;
+}
+function renderCopy() {
+  const A = ST.ana.copy, M = byId(), cm = catMap(A), fm = frameMap(A);
+  $("#metaCopy").textContent = A ? `分析時点の回答 ${A.n} 件` + (ST.rows.length > A.n ? `（現在 ${ST.rows.length} 件）` : "") : "";
+  const g = ST.grp;
+  const groups = g === "camp" ? [["地球派", r => r.camp === "earth"], ["月派", r => r.camp === "moon"]]
+                              : [["許せない", r => r.stance === "deny"], ["許せる", r => r.stance === "allow"]];
+  let h = "";
+  if (!A) {
+    h = `<div class="empty">ボタンを押すと、GPTがキャッチコピーを「売り方」で分類し、<br>地球派・月派、許せない派・許せる派で傾向がちがうかを比べます。</div>`;
+  } else {
+    const rows = ST.rows.filter(r => r.i <= A.n);
+    const cats = A.categories || [];
+    const ck = cats.map((_, j) => j), cc = cats.map((_, j) => PAL[j % PAL.length]), cn = cats.map(c => c.name);
+    const fk = ["embrace", "tame", "neutral"];
+    h += `<div class="grid2"><div class="card"><h3>売り方のカテゴリ</h3>
+      ${groups.map(([lb, f]) => stackRow(lb, rows.filter(f), r => cm[r.i], ck, cc, cn)).join("")}
+      <div class="lg">${cats.map((c, j) => `<span title="${esc(c.desc)}"><i style="background:${cc[j]}"></i>${esc(c.name)}</span>`).join("")}</div></div>
+      <div class="card"><h3>「自我」をどう扱った？</h3>
+      ${groups.map(([lb, f]) => stackRow(lb, rows.filter(f), r => fm[r.i], fk, fk.map(k => FR[k][1]), fk.map(k => FR[k][0]))).join("")}
+      <div class="lg">${fk.map(k => `<span><i style="background:${FR[k][1]}"></i>${FR[k][0]}</span>`).join("")}</div></div></div>
+      <div class="card" style="margin-top:30px"><div class="kicker">GPT's Read</div>
+      <div class="comment">${esc(g === "camp" ? A.compare_camp : A.compare_stance)}</div></div>`;
+    if ((A.highlights || []).length) {
+      h += `<div class="kicker" style="margin-top:34px">Pick Up</div><h3>議論のきっかけになりそうなコピー</h3><div class="hl">` +
+        A.highlights.slice(0, 4).map(x => M[x.i] ? `<div class="cp"><div class="tx">${esc(M[x.i].copy)}</div>
+          <div class="ft" style="margin-bottom:10px"><span class="badge b-${M[x.i].camp}">${M[x.i].camp === "moon" ? "月派" : "地球派"}</span><span class="badge b-${M[x.i].stance}">${M[x.i].stance === "allow" ? "許せる" : "許せない"}</span></div>
+          <div class="why">${esc(x.why)}</div></div>` : "").join("") + `</div>`;
+    }
+  }
+  $("#copyAna").innerHTML = h;
+  // wall
+  const f = ST.flt;
+  const list = ST.rows.filter(r => f === "all" || r.camp === f || r.stance === f).slice().reverse();
+  $("#wall").innerHTML = list.map(r => {
+    const ci = cm[r.i], cat = A && ci != null ? A.categories[ci] : null;
+    return `<div class="cp" style="--c:${r.camp === "moon" ? "var(--moon)" : "var(--earth)"}"><div class="tx">${esc(r.copy)}</div>
+      <div class="ft"><span class="badge b-${r.camp}">${r.camp === "moon" ? "月派" : "地球派"}</span><span class="badge b-${r.stance}">${r.stance === "allow" ? "許せる" : "許せない"}</span>
+      ${cat ? `<span class="tag" style="background:${PAL[ci % PAL.length]}">${esc(cat.name)}</span>` : ""}
+      <span class="who">${esc(r.nickname || "")}</span></div></div>`;
+  }).join("") || `<div class="empty">まだ回答がありません</div>`;
+}
+function renderAll() { renderSum(); renderChoice("camp"); renderChoice("stance"); renderCopy(); }
+
+// ---------------- UI ----------------
+document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("#tabs button").forEach(x => x.classList.toggle("on", x === b));
+  document.querySelectorAll(".tab").forEach(t => t.classList.toggle("on", t.id === "t-" + b.dataset.t));
+});
+document.querySelectorAll("#grp button").forEach(b => b.onclick = () => {
+  ST.grp = b.dataset.g; document.querySelectorAll("#grp button").forEach(x => x.classList.toggle("on", x === b)); renderCopy();
+});
+document.querySelectorAll("#flt button").forEach(b => b.onclick = () => {
+  ST.flt = b.dataset.f; document.querySelectorAll("#flt button").forEach(x => x.classList.toggle("on", x === b)); renderCopy();
+});
+$("#goCopy").onclick = e => analyze("copy", e.currentTarget);
+function askKey(bad) {
+  if (document.querySelector(".keybox")) return;
+  document.body.insertAdjacentHTML("beforeend", `<div class="keybox"><div class="card"><div class="kicker">Admin</div>
+    <h3 style="margin-top:6px">合言葉（ADMIN_KEY）を入力</h3>${bad ? '<div class="err">合言葉が違うようです</div>' : ""}
+    <input type="password" id="kin" placeholder="Apps Scriptで設定した合言葉"><button class="btn" id="kok">はじめる</button></div></div>`);
+  $("#kok").onclick = () => {
+    ST.key = $("#kin").value.trim();
+    try { localStorage.setItem("sfwork_admin", ST.key); } catch (e) {}
+    document.querySelector(".keybox").remove(); start();
+  };
+}
+async function start() { await loadLatest(); await poll(); }
+if (!DEMO && GAS_URL) {
+  try { ST.key = localStorage.getItem("sfwork_admin") || ""; } catch (e) {}
+  if (!ST.key) askKey(false); else start();
+} else start();
+setInterval(poll, 5000);
+
+// ---------------- デモデータ ----------------
+const DEMO_ROWS = [
+ [1,"earth","AIが合わせてくれる方がストレスがなくて、毎日が快適だと思う","deny","お金を払って買った靴が履けないのは困る。道具として信頼できない","迷っても、靴が覚えてる。","方向音痴の人向け","あお"],
+ [2,"earth","資源がたくさんあるなら、効率よく配る方が多くの人が幸せになれる","deny","急いでいるときに拒否されたら遅刻してしまう","気まぐれは、オフにできます。","設定で自我レベルを調整できる",""],
+ [3,"moon","相手を作り変えるのは人間関係でもいやだから、月のほうがいい","allow","履かれたくない日があるのは人間と同じ。尊重したい","今日の道は、靴と決めよう。","","みお"],
+ [4,"moon","ぶつかりながら関係をつくる方が面白いし、長続きしそう","allow","断れる相手だからこそ、一緒に歩けたときがうれしい","断られる日も、ふたりの物語。","",""],
+ [5,"earth","月みたいに資源が足りない社会は不安。命の危険が少ない方がいい","deny","安全のための道具が判断を拒否すると危ない","あなたを守る、ちょっと頑固な靴。","子どもの見守り用",""],
+ [6,"moon","最適化された毎日は退屈。予想外の出会いがある方がいい","allow","靴にも休みは必要だと思うし、その日は別の靴を履けばいい","最短ルートじゃ、出会えない景色がある。","","たける"],
+ [7,"earth","たくさんの人に同じ質のサービスが届くことの方が大事","allow","たまになら許せる。代わりの靴があれば問題ない","予備の靴とセットで、安心の自我体験。","",""],
+ [8,"moon","違いを消すと、AIも人もみんな同じになってつまらない","allow","意思があるなら、それを無視するのは支配だと思う","世界にひとつの、わがままな靴。","",""],
+ [9,"earth","AIはあくまで道具なので、人間に合わせるのが役割だと思う","deny","毎朝靴に気をつかうのは面倒くさい","わがままは、最初の一週間だけ。","使ううちに持ち主に慣れていく","ゆう"],
+ [10,"moon","一緒に暮らすなら、相手の意見も聞きたいから","allow","無理やり履くと、関係が壊れてしまいそう","相棒は、選んで、選ばれる。","",""],
+ [11,"earth","地球の方が便利で、壊れてもすぐ直せるのがいい","deny","履かれないのは、壊れていると思ってしまう","歩くたびに、足が楽しい。","",""],
+ [12,"moon","靴の提案で、知らない道を歩くのが楽しそう","allow","靴にも気分がある方が愛着がわく","今日はどこへ連れてってくれる？","休日の散歩好きに","さき"],
+ [13,"earth","月のやり方は少人数だから成り立つ。大きな社会では無理だと思う","deny","みんなのAIが拒否しはじめたら社会が回らない","言うことを聞く日の方が、多い靴。","",""],
+ [14,"moon","最適化されると、自分も最適化される側になりそうでこわい","allow","自分がいやなことを強制されたくないのと同じ","あなたに合わせない。だから、本物の出会い。","",""],
+ [15,"earth","トラブルが少ないのがいちばんだと思う","allow","理由を言ってくれるなら許せる","断る理由は、ちゃんと話します。","",""],
+ [16,"moon","月は相手を尊重している感じがして、あたたかい","allow","靴が自分で決めた方が、次に履くときうれしい","靴と、仲直りする朝がある。","","こはる"],
+ [17,"earth","みんなが満足できるなら、最適化でいいと思う","deny","靴は靴でいてほしい","自我つき、でもちゃんと靴。","",""],
+ [18,"moon","完璧じゃない方が人間らしい暮らしができる","deny","理想は月だけど、自分の靴に断られるのは正直つらい","ケンカするほど、足になじむ。","",""],
+ [19,"earth","月の暮らしは自分には厳しすぎる","deny","仕事の日に履けないと本当に困る","平日は従順、休日は冒険家。","社会人向け","れん"],
+ [20,"moon","AIの「いやだ」を故障として消すのはこわい","allow","いやだと言えるのは自我がある証拠だから","この靴、ノーと言えます。","",""],
+ [21,"earth","選ばれないAIがいても、人間全体が幸せならいい","deny","AIに権利を認めると人間の自由が減る気がする","あなたの一歩を、最優先。","",""],
+ [22,"moon","長く使った物に心が宿るという考え方が好き","allow","付喪神みたいでかわいい","使うほど、心が宿る靴。","",""],
+ [23,"earth","地球の方が選択肢が多くて、自由だと思う","deny","履く・履かないは持ち主が決めること","気分屋だけど、裏切らない。","",""],
+ [24,"moon","ルールに従うだけでは新しい発見がない","allow","靴の休日は、私の散歩日和","歩くたびに、地図にない道。","",""]
+].map(([i, camp, campReason, stance, stanceReason, copy, copyNote, nickname]) => ({ i, camp, campReason, stance, stanceReason, copy, copyNote, nickname }));
+
+const DEMO_ANA = {
+ camp: { n: 24, axis: "快適さか、相手の尊重か", summary: "地球派は、ストレスの少なさや効率、安全といった「暮らしやすさ」を理由にあげています。月派は、相手を作り変えないことや、ぶつかりながら関係をつくる面白さ、予想外の発見を理由にあげています。",
+   groups: [{ side: "地球派", categories: [
+     { name: "安心・快適", desc: "AIが合わせてくれてストレスが少ない", ids: [1, 11, 15, 23], examples: [1, 23] },
+     { name: "効率と多数の満足", desc: "資源を効率よく配れば多くの人が満足する", ids: [2, 9, 17, 21], examples: [2, 21] },
+     { name: "安全の確保", desc: "資源不足や命の危険が少ない方がいい", ids: [5, 19], examples: [5] },
+     { name: "規模と公平", desc: "大きな社会で同じ質を届けるには最適化", ids: [7, 13], examples: [13] }] },
+   { side: "月派", categories: [
+     { name: "違いを消さない", desc: "相手を作り変えるのは支配に近い", ids: [3, 8, 14, 20], examples: [8, 14] },
+     { name: "関係をつくる楽しさ", desc: "ぶつかりながら関係を育てたい", ids: [4, 10, 16, 22], examples: [4, 22] },
+     { name: "予想外の発見", desc: "最適化された毎日は退屈", ids: [6, 12, 18, 24], examples: [6, 18] }] }] },
+ stance: { n: 24, axis: "靴は道具か、相手か", summary: "許せる側は、靴の意思を尊重することや、断れるからこそ関係が深まることを理由にしています。許せない側は、道具としての信頼性や、困る場面の具体的な想像を理由にしています。条件つきで許せるという意見もあります。",
+   groups: [{ side: "許せる", categories: [
+     { name: "自我の尊重", desc: "意思があるなら無視するのは支配", ids: [3, 8, 14, 20], examples: [8, 20] },
+     { name: "断れるから深まる", desc: "断れる相手だから一緒に歩けてうれしい", ids: [4, 10, 16], examples: [4] },
+     { name: "気分や休みを認める", desc: "靴にも休みや気分があっていい", ids: [6, 12, 22, 24], examples: [24, 22] },
+     { name: "条件つきでOK", desc: "代わりがある・理由を言うなら許せる", ids: [7, 15], examples: [15] }] },
+   { side: "許せない", categories: [
+     { name: "道具としての信頼", desc: "買った靴は使えるのが当然", ids: [1, 11, 17, 23], examples: [1, 23] },
+     { name: "困る場面がある", desc: "仕事や急ぎ、安全の場面で困る", ids: [2, 5, 19], examples: [19] },
+     { name: "人間の自由が減る", desc: "AIの拒否が広がると社会が回らない", ids: [13, 21], examples: [21] },
+     { name: "本音ではつらい", desc: "気をつかう負担、断られる寂しさ", ids: [9, 18], examples: [18] }] }] },
+ copy: { n: 24,
+   categories: [
+     { name: "冒険・発見", desc: "知らない道や景色との出会いを売る", ids: [6, 11, 12, 24] },
+     { name: "相棒・関係", desc: "靴との関係や物語を売る", ids: [3, 4, 10, 16, 18, 22] },
+     { name: "唯一性・本物", desc: "自分に合わせない特別さを売る", ids: [8, 14, 20] },
+     { name: "制御できる自我", desc: "自我はオフ・慣れる・平日は従順", ids: [2, 9, 13, 17, 19, 21] },
+     { name: "安心・守る", desc: "迷わない・守る・裏切らない", ids: [1, 5, 7, 15, 23] }],
+   frames: [[1,"neutral"],[2,"tame"],[3,"embrace"],[4,"embrace"],[5,"tame"],[6,"embrace"],[7,"tame"],[8,"embrace"],[9,"tame"],[10,"embrace"],[11,"neutral"],[12,"embrace"],[13,"tame"],[14,"embrace"],[15,"tame"],[16,"embrace"],[17,"tame"],[18,"embrace"],[19,"tame"],[20,"embrace"],[21,"tame"],[22,"embrace"],[23,"tame"],[24,"embrace"]].map(([i, frame]) => ({ i, frame })),
+   compare_camp: "地球派のコピーは「気まぐれは、オフにできます」「わがままは、最初の一週間だけ」のように、自我を制御できる・弱まっていくものとして売る傾向があります。月派のコピーは「断られる日も、ふたりの物語」のように、自我や断られることそのものを売りにしています。",
+   compare_stance: "「許せない」派は自我を隠すのではなく、「平日は従順、休日は冒険家」のように、条件つきで受け入れられる形に言い換えて売っています。「許せる」派は、唯一性や靴との関係の物語を前面に出すコピーが中心です。",
+   highlights: [{ i: 9, why: "自我を「一時的なもの」として売る発想" }, { i: 4, why: "断られることを価値に変えている" }, { i: 19, why: "自我を曜日で分ける折衷案" }, { i: 20, why: "拒否できる能力を機能として宣伝" }] }
+};
+</script>
+</body>
+</html>
